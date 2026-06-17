@@ -1,0 +1,27 @@
+name: facial_filter_app
+description: Semester 6 DIP project — facial filters with interactive controls.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  image: ^4.5.4
+  image_picker: ^1.1.2
+  camera: ^0.11.1
+  path_provider: ^2.1.5
+  share_plus: ^10.1.4
+  permission_handler: ^11.4.0
+  gal: ^2.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,163 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{parskip}
+
+\title{\textbf{Facial Filter App: Real-Time Facial Filters Using Classical Digital Image Processing}}
+\author{%
+  [Your Name]\\
+  Department of Computer Science\\
+  BSCS 6th Semester\\
+  University of Mianwali
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Digital Image Processing (DIP) forms the foundation of modern visual computing, enabling manipulation of pixel intensities, spatial neighbourhoods, and temporal sequences to achieve meaningful transformations. With the widespread use of smartphone cameras, there is a strong demand for educational applications that demonstrate classical DIP techniques in an interactive, real-time environment---without relying on black-box machine learning models.
+
+In this project, an Android-based mobile application named \textit{Facial Filter App} is developed using the Flutter framework. The application applies seven classical DIP filters to facial images and live camera feeds: negative (invert), brightness adjustment, sketch effect, background blur, noise reduction, regional masking, and temporal ghosting (motion trail). Each filter is mapped explicitly to syllabus concepts such as point processing, linear transformation, spatial filtering, kernel convolution, smoothing, region masking, and histogram analysis.
+
+The system consists of three modules: a Gallery Editor with multi-filter stacking, a Live Camera module with image-stream processing, and a Ghosting Mode for temporal frame averaging. Processed images are saved to the device photo gallery. Testing on a Samsung Galaxy A07 (Android 16) demonstrates successful real-time filter application with interactive parameter controls.
+
+\textbf{Keywords:} Digital Image Processing, Flutter, Mobile Application, Point Processing, Spatial Filtering, Histogram Analysis, Real-Time Camera.
+\end{abstract}
+
+\section{INTRODUCTION}
+
+Smartphone photography and video communication have become central to daily life. Behind every filter effect lies a set of image processing operations---some as simple as inverting pixel values, others involving multi-step spatial pipelines or convolution with kernels. Understanding these operations is essential for computer science students studying Digital Image Processing in the 6th semester of the BSCS programme.
+
+Commercial filter applications often hide their algorithms behind proprietary or AI-based pipelines. While deep learning can produce impressive results, it obscures the underlying mathematics that students must master: intensity transformations, convolution, masking, histograms, and temporal averaging. There is therefore a need for an \textbf{academic, transparent, and interactive} mobile application where every filter is implemented from first principles.
+
+This project presents \textit{Facial Filter App}, a Flutter-based Android application designed for the Semester 6 DIP course. The application targets facial images (from gallery or live camera) and allows users to apply and combine classical filters, adjust parameters via sliders, visualise luminance histograms, compare before/after results, and save filtered photos to the gallery.
+
+The main contributions of this project are:
+\begin{itemize}
+  \item Development of a modular filter engine where each filter implements a common \texttt{DipFilter} interface.
+  \item Implementation of seven DIP filters covering point, linear, spatial, temporal, and masking operations---without ML or AI segmentation.
+  \item A live camera pipeline using image stream processing with correct sensor-orientation handling.
+  \item Integration of histogram overlay, developer mode, and gallery export for viva demonstration.
+\end{itemize}
+
+\section{METHODOLOGY AND SYSTEM ARCHITECTURE}
+
+\subsection{System Architecture}
+
+Facial Filter App follows a modular client-side architecture. All processing occurs on the device; no cloud server is required. The pipeline stages are:
+\begin{enumerate}
+  \item \textbf{Input:} Gallery import or camera YUV420 frame stream.
+  \item \textbf{Pre-processing:} Resize, YUV$\rightarrow$RGB conversion, rotation via \texttt{sensorOrientation}, front-camera mirror.
+  \item \textbf{Filter engine:} Sequential application through \texttt{FilterRegistry}.
+  \item \textbf{Output:} On-screen preview, PNG export to gallery (Gal library).
+\end{enumerate}
+
+\begin{figure}[h]
+  \centering
+  \fbox{\parbox{0.85\textwidth}{\centering\vspace{1.2cm}\textit{[Insert Figure 1: System flowchart]}\\\small Input $\rightarrow$ Pre-process $\rightarrow$ Filter Engine $\rightarrow$ Display / Gallery\vspace{1.2cm}}}
+  \caption{Flowchart of the Facial Filter App processing pipeline.}
+\end{figure}
+
+\subsection{Application Modules}
+
+\textbf{Gallery Editor:} Multi-filter stack, parameter sliders, histogram overlay, before/after split view, developer mode (grayscale weights), save and share.
+
+\textbf{Live Camera:} Real-time single-filter preview via image stream; fast filters on main thread, heavy filters in background isolate; FPS counter and Adjust panel.
+
+\textbf{Ghosting Mode:} Temporal averaging of last $N$ frames for motion-trail effect; adjustable $N$ from 3 to 15.
+
+\begin{figure}[h]
+  \centering
+  \fbox{\parbox{0.7\textwidth}{\centering\vspace{2.5cm}\textit{[Insert Figure 2: Live Camera screenshot]}\vspace{2.5cm}}}
+  \caption{Live Camera screen with filter applied.}
+\end{figure}
+
+\subsection{DIP Filter Implementation}
+
+Table~\ref{tab:filters} summarises the filters and their mathematical basis.
+
+\begin{table}[h]
+  \centering
+  \caption{DIP Filters and Their Mathematical Basis}
+  \label{tab:filters}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Filter} & \textbf{DIP Concept} & \textbf{Operation} & \textbf{Parameter} \\
+    \midrule
+    Negative & Point processing & $s = 255 - r$ & --- \\
+    Brightness & Linear transform & $s = r + \beta$ & $\beta \in [-100,100]$ \\
+    Sketch & Spatial pipeline & Gray$\rightarrow$inv$\rightarrow$blur$\rightarrow$dodge & Blur radius \\
+    Blur BG & Convolution + mask & Gaussian blur outside ellipse & Radius, mask \\
+    Denoise & Smoothing & Box filter mean & Kernel $k$ \\
+    Mask & Region masking & Transform inside ROI & Centre, radii \\
+    Ghosting & Temporal avg. & $\bar{p} = \frac{1}{N}\sum p_i$ & Frame count $N$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Sketch pipeline:} Grayscale using $0.299R + 0.587G + 0.114B$, invert, Gaussian blur, then color dodge: $\text{out} = \frac{\text{base} \times 255}{255 - \text{blur}}$.
+
+\textbf{Elliptical mask:} A pixel $(x,y)$ is inside the subject region if $\frac{(x-c_x)^2}{r_x^2} + \frac{(y-c_y)^2}{r_y^2} \leq 1$.
+
+\section{EXPERIMENTAL SETUP}
+
+The application was developed using Flutter 3.44.2 and tested on a Samsung Galaxy A07 (Android 16, API 36).
+
+\begin{table}[h]
+  \centering
+  \caption{Development and Test Configuration}
+  \label{tab:setup}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Parameter} & \textbf{Value} \\
+    \midrule
+    Live preview width & 360 px \\
+    Editor max side & 1280 px \\
+    Fast filter interval & $\sim$90 ms \\
+    Heavy filter interval & $\sim$200 ms \\
+    Camera format & YUV420 \\
+    Gallery album & Facial Filter App \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{RESULTS AND DISCUSSION}
+
+\subsection{Filter Accuracy}
+
+All seven filters produce results consistent with their mathematical definitions. The histogram overlay shows luminance redistribution after sketch conversion, linking filter operations to statistical analysis.
+
+\subsection{Live Camera Performance}
+
+Using the camera image stream (instead of repeated \texttt{takePicture}) eliminated preview stutter. Correct orientation required \texttt{sensorOrientation} (270\textdegree{} on Samsung front camera) rather than a fixed 90\textdegree{} rotation.
+
+\subsection{Limitations}
+
+Background blur uses a fixed elliptical mask rather than AI face detection. Live throughput ($\sim$5--11 FPS) is below native 30 FPS due to CPU-based DIP processing.
+
+\begin{figure}[h]
+  \centering
+  \fbox{\parbox{0.7\textwidth}{\centering\vspace{2.5cm}\textit{[Insert Figure 3: Editor / Ghosting screenshot]}\vspace{2.5cm}}}
+  \caption{Gallery Editor or Ghosting mode demonstration.}
+\end{figure}
+
+\section{CONCLUSION}
+
+A mobile Facial Filter App was successfully developed demonstrating classical Digital Image Processing on facial imagery. Seven filters map directly to syllabus topics. The modular Flutter architecture supports gallery editing, live camera filtering, and temporal ghosting. Future work may include RGB histograms, median filtering, and custom drawable masks. The project confirms that transparent, classical DIP remains highly relevant for educational mobile imaging applications.
+
+\section*{ACKNOWLEDGEMENT}
+
+I would like to express my gratitude to my university faculty and peers for their continuous support and guidance throughout the development of this 6th-semester Digital Image Processing project.
+
+\begin{thebibliography}{9}
+\bibitem{gonzalez} R. C. Gonzalez and R. E. Woods, \textit{Digital Image Processing}, 4th ed. Pearson, 2018.
+\bibitem{flutter} Flutter Team, ``Camera Plugin Documentation,'' Google. [Online]. Available: \url{https://docs.flutter.dev/cookbook/plugins/picture-using-camera}
+\bibitem{camerax} Google Developers, ``CameraX Image Analysis,'' Android Documentation. [Online]. Available: \url{https://developer.android.com/media/camera/camerax/analyze}
+\bibitem{imagepkg} ``image package,'' Dart Pub. [Online]. Available: \url{https://pub.dev/packages/image}
+\end{thebibliography}
+
+\end{document}
